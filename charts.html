@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Charts — Impacts On Children's Religious Beliefs Survey</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="wrap" id="top">
+      <h1>Impacts On Children&rsquo;s Religious Beliefs Survey</h1>
+
+      <nav class="jumps" aria-label="Pages">
+        <a href="index.html">Home</a>
+        <a href="analysis.html">Data and Analysis</a>
+        <a href="charts.html" aria-current="page">Charts</a>
+        <a href="results.html">Results and Conclusions</a>
+      </nav>
+
+      <section class="chart-card">
+        <div class="chart-head"><span class="chart-no">Chart 1</span><h2>Respondents by Biggest Influence</h2></div>
+        <p class="finding">
+          <strong>Parents, guardians and family dominate</strong> &mdash; 16 of 25 respondents (64%).
+          Personal experience is a distant second with 6 (24%), then church / youth group with 2 (8%)
+          and one respondent (4%) who is not Christian.
+        </p>
+        <div class="chart-canvas"><canvas id="chart-influence" aria-label="Pie chart: Parents/Guardians/Family 16 of 25 (64%), Personal experience 6 (24%), Church/Youth Group 2 (8%), I am not Christian 1 (4%)."></canvas></div>
+      </section>
+
+      <section class="chart-card">
+        <div class="chart-head"><span class="chart-no">Chart 2</span><h2>Discussion vs Participation</h2></div>
+        <p class="finding">
+          Each respondent rated both on the same 1&ndash;4 scale (Rarely &rarr; Very often). For most,
+          the two matched exactly: <strong>15 of 25 (60%) participated as often as their parents
+          discussed faith</strong>. Participation ran ahead for 7 (28%); discussion ran ahead for
+          only 3 (12%).
+        </p>
+        <div class="chart-canvas"><canvas id="chart-discussion" aria-label="Doughnut chart: participated and discussed equally often 15 of 25 (60%), participated more often 7 (28%), discussed more often 3 (12%)."></canvas></div>
+      </section>
+
+      <section class="chart-card">
+        <div class="chart-head"><span class="chart-no">Chart 3</span><h2>Average age first identified</h2></div>
+        <div class="chart-canvas wide"><canvas id="chart-age" aria-label="Bar chart of average age first identified by number of parents/guardians: 0 parents/guardians averages 16, 1 parent/guardian averages 12, 2 parents/guardians averages 6.94, 4 parents/guardians averages 5, 5 parents/guardians averages 2."></canvas></div>
+      </section>
+
+    </main>
+    <noscript><p style="padding:0 18px">This page draws its charts with JavaScript — enable it to see them.</p></noscript>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      // Theme colors, read from the shared stylesheet so the charts match the page.
+      var css = getComputedStyle(document.documentElement);
+      var ink = (css.getPropertyValue('--ink') || '#1a222c').trim();
+      var muted = (css.getPropertyValue('--muted') || '#5b6774').trim();
+      var line = (css.getPropertyValue('--line') || '#dde1e5').trim();
+      var panel = (css.getPropertyValue('--panel') || '#ffffff').trim();
+
+      // Legend that shows each slice name with its count and percentage.
+      function legendWithCounts() {
+        return {
+          display: true,
+          position: 'bottom',
+          labels: {
+            color: '#ffffff',
+            font: { size: 13.5 },
+            padding: 14,
+            generateLabels: function (chart) {
+              var data = chart.data.datasets[0].data;
+              var total = data.reduce(function (a, b) { return a + b; }, 0);
+              return chart.data.labels.map(function (label, i) {
+                return {
+                  text: label + ' \u2014 ' + data[i] + ' (' + Math.round(data[i] / total * 100) + '%)',
+                  fillStyle: chart.data.datasets[0].backgroundColor[i],
+                  fontColor: '#ffffff',
+                  hidden: false,
+                  index: i
+                };
+              });
+            }
+          }
+        };
+      }
+
+      // Chart 1 — pie: biggest influence (values from Project 02)
+      new Chart(document.getElementById('chart-influence'), {
+        type: 'pie',
+        data: {
+          labels: ['Parents/Guardians/Family', 'Personal experience', 'Church/Youth Group', 'I am not Christian'],
+          datasets: [{
+            data: [16, 6, 2, 1],
+            backgroundColor: ['#0e7a6d', '#bc6c06', '#3f6d9e', '#8a8f98'],
+            borderColor: panel,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          aspectRatio: 1,
+          plugins: {
+            legend: legendWithCounts(),
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  var total = ctx.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                  var v = ctx.parsed;
+                  return ' ' + ctx.label + ': ' + v + ' of ' + total + ' (' + Math.round(v / total * 100) + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 2 — doughnut: discussion vs participation (values from Project 02)
+      new Chart(document.getElementById('chart-discussion'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Discussed / Participated equally often', 'Participated more often', 'Discussed more often'],
+          datasets: [{
+            data: [15, 7, 3],
+            backgroundColor: ['#0e7a6d', '#bc6c06', '#3f6d9e'],
+            borderColor: panel,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          aspectRatio: 1,
+          cutout: '60%',
+          plugins: {
+            legend: legendWithCounts(),
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  var total = ctx.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                  var v = ctx.parsed;
+                  return ' ' + ctx.label + ': ' + v + ' of ' + total + ' (' + Math.round(v / total * 100) + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Small inline plugin: print each bar's average value on top of the bar.
+      var valueLabels = {
+        id: 'valueLabels',
+        afterDatasetsDraw: function (chart) {
+          var ctx = chart.ctx;
+          var meta = chart.getDatasetMeta(0);
+          ctx.save();
+          ctx.font = '700 13px "Public Sans", sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          meta.data.forEach(function (bar, i) {
+            ctx.fillText(chart.data.datasets[0].data[i].toFixed(2), bar.x, bar.y - 6);
+          });
+          ctx.restore();
+        }
+      };
+
+      // Chart 3 — bar: average age first identified, by Christian-parents answer (values from Project 02)
+      var barParents = ['0 parents/guardians', '1 parent/guardian', '2 parents/guardians', '4 parents/guardians', '5 parents/guardians'];
+      var barCounts = [1, 1, 18, 1, 1];
+      new Chart(document.getElementById('chart-age'), {
+        type: 'bar',
+        data: {
+          labels: [
+            ['1 response', '0 parents/guardians'],
+            ['1 response', '1 parent/guardian'],
+            ['18 responses', '2 parents/guardians'],
+            ['1 response', '4 parents/guardians'],
+            ['1 response', '5 parents/guardians']
+          ],
+          datasets: [{
+            data: [16, 12, 6.94, 5, 2],
+            backgroundColor: '#0e7a6d',
+            borderRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          aspectRatio: 1.6,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: function (items) {
+                  return barParents[items[0].dataIndex];
+                },
+                label: function (ctx) {
+                  var n = barCounts[ctx.dataIndex];
+                  return ' Average age ' + ctx.parsed.y.toFixed(2) + ' (' + n + (n === 1 ? ' respondent' : ' respondents') + ')';
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              suggestedMax: 18,
+              title: { display: true, text: 'Average age', color: '#ffffff', font: { size: 13.5, weight: '600' } },
+              ticks: { color: '#ffffff', stepSize: 2 },
+              grid: { color: line }
+            },
+            x: {
+              ticks: { color: '#ffffff', font: { size: 12.5 }, autoSkip: false, maxRotation: 0 },
+              grid: { display: false }
+            }
+          }
+        },
+        plugins: [valueLabels]
+      });
+    </script>
+  </body>
+</html>
